@@ -16,8 +16,8 @@ function Home() {
         <div className="flex items-center space-x-4 mb-4">
           <GraduationCap className="h-12 w-12 text-yellow-300" />
           <div>
-            <h1 className="text-3xl font-bold">Welcome to Bright Future School</h1>
-            <p className="text-blue-100 mt-1">Empowering minds, shaping futures</p>
+            <h1 className="text-3xl font-bold">Welcome to Prathmik Vidyalaya</h1>
+            <p className="text-blue-100 mt-1">सब पढ़ें, सब बढ़ें (Sab Padhe, Sab Badhe)</p>
           </div>
         </div>
       </div>

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { MessageSquare, Send, Clock } from 'lucide-react';
+import { MessageSquare, Send, Clock, Lock } from 'lucide-react';
 import { teachersApi, studentsApi, smsApi } from '../services/api';
 
 function SendSms() {
+  const isAdmin = !!sessionStorage.getItem('admin_token');
   const [teachers, setTeachers] = useState([]);
   const [students, setStudents] = useState([]);
   const [logs, setLogs] = useState([]);
@@ -37,6 +38,14 @@ function SendSms() {
 
   return (
     <div>
+      {!isAdmin ? (
+        <div className="text-center py-16">
+          <Lock className="h-16 w-16 mx-auto mb-4 text-gray-300" />
+          <p className="text-lg text-gray-500">Admin access required.</p>
+          <p className="text-sm text-gray-400 mt-1">Please login from the Admin panel first.</p>
+        </div>
+      ) : (
+      <div>
       <div className="flex items-center space-x-3 mb-6">
         <MessageSquare className="h-8 w-8 text-indigo-600" />
         <h1 className="text-2xl font-bold text-gray-800">Send SMS</h1>
@@ -112,6 +121,8 @@ function SendSms() {
           )}
         </div>
       </div>
+      </div>
+      )}
     </div>
   );
 }

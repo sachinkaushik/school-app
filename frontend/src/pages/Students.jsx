@@ -26,11 +26,17 @@ function Students() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const data = { ...form };
+    const photo = data._photo;
+    delete data._photo;
     if (!data.date_of_birth) delete data.date_of_birth;
     if (editingStudent) {
       await studentsApi.update(editingStudent.id, data);
     } else {
-      await studentsApi.create(data);
+      const res = await studentsApi.create(data);
+      if (photo && res.data?.id) {
+        const fakeEvent = { target: { files: [photo] } };
+        await handlePhotoUpload(res.data.id, fakeEvent);
+      }
     }
     setShowForm(false);
     setEditingStudent(null);
@@ -220,6 +226,10 @@ function Students() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
                 <textarea value={form.address} onChange={e => setForm({...form, address: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" rows="2" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Photo</label>
+                <input type="file" accept="image/*" onChange={(e) => { if (editingStudent && e.target.files[0]) { handlePhotoUpload(editingStudent.id, e); } else { setForm({...form, _photo: e.target.files[0]}); } }} className="w-full px-3 py-2 border rounded-lg text-sm file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-50 file:text-blue-700 file:font-medium hover:file:bg-blue-100" />
               </div>
               <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium transition-colors">
                 {editingStudent ? 'Update Student' : 'Add Student'}

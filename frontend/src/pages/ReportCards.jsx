@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FileText, Plus, Download, X } from 'lucide-react';
+import { FileText, Plus, Download, X, Lock } from 'lucide-react';
 import { studentsApi, reportsApi } from '../services/api';
 
 function ReportCards() {
@@ -7,6 +7,7 @@ function ReportCards() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [reports, setReports] = useState([]);
   const [showForm, setShowForm] = useState(false);
+  const isAdmin = !!sessionStorage.getItem('admin_token');
   const [form, setForm] = useState({
     student_id: '',
     term: '',
@@ -65,6 +66,14 @@ function ReportCards() {
 
   return (
     <div>
+      {!isAdmin ? (
+        <div className="text-center py-16">
+          <Lock className="h-16 w-16 mx-auto mb-4 text-gray-300" />
+          <p className="text-lg text-gray-500">Admin access required.</p>
+          <p className="text-sm text-gray-400 mt-1">Please login from the Admin panel first.</p>
+        </div>
+      ) : (
+      <div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
           <FileText className="h-8 w-8 text-orange-600" />
@@ -183,6 +192,8 @@ function ReportCards() {
             </form>
           </div>
         </div>
+      )}
+    </div>
       )}
     </div>
   );

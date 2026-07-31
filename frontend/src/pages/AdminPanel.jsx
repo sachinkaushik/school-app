@@ -22,18 +22,9 @@ function AdminPanel() {
   });
 
   useEffect(() => {
-    const token = sessionStorage.getItem('admin_token');
-    if (token) {
-      authApi.verify().then(() => {
-        setIsLoggedIn(true);
-        loadData();
-      }).catch(() => {
-        sessionStorage.removeItem('admin_token');
-        window.dispatchEvent(new Event('storage'));
-      }).finally(() => setChecking(false));
-    } else {
-      setChecking(false);
-    }
+    sessionStorage.removeItem('admin_token');
+    window.dispatchEvent(new Event('storage'));
+    setChecking(false);
   }, []);
 
   const handleLogin = async (e) => {

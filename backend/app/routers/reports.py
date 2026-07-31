@@ -1,4 +1,5 @@
 import io
+import os
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -79,7 +80,7 @@ def download_report_card_pdf(report_id: int, view: bool = False, db: Session = D
     center_style = ParagraphStyle("Center", parent=styles["Normal"], alignment=TA_CENTER)
 
     elements = []
-    elements.append(Paragraph("Bright Future School", title_style))
+    elements.append(Paragraph("Prathmik Vidyalaya, Village Meharwani", title_style))
     elements.append(Paragraph("Academic Report Card", center_style))
     elements.append(Spacer(1, 20))
 
@@ -151,7 +152,7 @@ def download_id_card_pdf(student_id: int, view: bool = False, db: Session = Depe
 
     elements = []
 
-    header_data = [["BRIGHT FUTURE SCHOOL"]]
+    header_data = [["PRATHMIK VIDYALAYA\nVillage Meharwani"]]
     header_table = Table(header_data, colWidths=[2.9*inch])
     header_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), colors.darkblue),
@@ -165,12 +166,31 @@ def download_id_card_pdf(student_id: int, view: bool = False, db: Session = Depe
     elements.append(header_table)
     elements.append(Spacer(1, 8))
 
-    elements.append(Paragraph(f"<b>Name:</b> {student.name}", info_style))
-    elements.append(Paragraph(f"<b>Class:</b> {student.class_}", info_style))
-    elements.append(Paragraph(f"<b>Roll No:</b> {student.roll_number}", info_style))
-    elements.append(Paragraph(f"<b>Contact:</b> {student.contact}", info_style))
+    info_elements = []
+    info_elements.append(Paragraph(f"<b>Name:</b> {student.name}", info_style))
+    info_elements.append(Paragraph(f"<b>Class:</b> {student.class_}", info_style))
+    info_elements.append(Paragraph(f"<b>Roll No:</b> {student.roll_number}", info_style))
+    info_elements.append(Paragraph(f"<b>Contact:</b> {student.contact}", info_style))
     if student.parent_name:
-        elements.append(Paragraph(f"<b>Parent:</b> {student.parent_name}", info_style))
+        info_elements.append(Paragraph(f"<b>Parent:</b> {student.parent_name}", info_style))
+
+    photo_path = None
+    if student.photo_url:
+        fp = student.photo_url.lstrip("/")
+        if os.path.exists(fp):
+            photo_path = fp
+
+    if photo_path:
+        img = Image(photo_path, width=0.7*inch, height=0.85*inch)
+        info_table = Table([[info_elements, img]], colWidths=[2.0*inch, 0.9*inch])
+        info_table.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ALIGN", (1, 0), (1, 0), "CENTER"),
+        ]))
+        elements.append(info_table)
+    else:
+        for el in info_elements:
+            elements.append(el)
 
     doc.build(elements)
     buffer.seek(0)
